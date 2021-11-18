@@ -142,8 +142,8 @@ export default class AdventureMunch extends FormApplication {
         }
 
         if (adventure.system !== game.data.system.data.name) {
-          ui.notifications.error(`Invalid sysytem for Adventure ${adventure.name}.  Expects ${adventure.system}`);
-          throw new Error(`Invalid sysytem for Adventure ${adventure.name}.  Expects ${adventure.system}`);
+          ui.notifications.error(`Invalid system for Adventure ${adventure.name}.  Expects ${adventure.system}`);
+          throw new Error(`Invalid system for Adventure ${adventure.name}.  Expects ${adventure.system}`);
         }
 
         CONFIG.DDBI.ADVENTURE.TEMPORARY = {
@@ -175,35 +175,35 @@ export default class AdventureMunch extends FormApplication {
         CONFIG.DDBI.ADVENTURE.TEMPORARY.lookups = await generateAdventureConfig();
         logger.debug("Lookups loaded", CONFIG.DDBI.ADVENTURE.TEMPORARY.lookups.lookups);
 
-        if (AdventureMunch._folderExists("scene", zip)) {
+        if (Helpers.folderExists("scene", zip)) {
           logger.debug(`${adventure.name} - Loading scenes`);
           await this._checkForDataUpdates("scene", zip, adventure);
         }
-        if (AdventureMunch._folderExists("actor", zip)) {
+        if (Helpers.folderExists("actor", zip)) {
           logger.debug(`${adventure.name} - Loading actors`);
           await this._importFile("actor", zip, adventure);
         }
-        if (AdventureMunch._folderExists("item", zip)) {
+        if (Helpers.folderExists("item", zip)) {
           logger.debug(`${adventure.name} - Loading item`);
           await this._importFile("item", zip, adventure);
         }
-        if (AdventureMunch._folderExists("journal", zip)) {
+        if (Helpers.folderExists("journal", zip)) {
           logger.debug(`${adventure.name} - Loading journal`);
           await this._importFile("journal", zip, adventure);
         }
-        if (AdventureMunch._folderExists("table", zip)) {
+        if (Helpers.folderExists("table", zip)) {
           logger.debug(`${adventure.name} - Loading table`);
           await this._importFile("table", zip, adventure);
         }
-        if (AdventureMunch._folderExists("playlist", zip)) {
+        if (Helpers.folderExists("playlist", zip)) {
           logger.debug(`${adventure.name} - Loading playlist`);
           await this._importFile("playlist", zip, adventure);
         }
-        if (AdventureMunch._folderExists("compendium", zip)) {
+        if (Helpers.folderExists("compendium", zip)) {
           logger.debug(`${adventure.name} - Loading compendium`);
           await this._importCompendium("compendium", zip, adventure);
         }
-        if (AdventureMunch._folderExists("macro", zip)) {
+        if (Helpers.folderExists("macro", zip)) {
           logger.debug(`${adventure.name} - Loading macro`);
           await this._importFile("macro", zip, adventure);
         }
@@ -320,27 +320,11 @@ export default class AdventureMunch extends FormApplication {
     }
   }
 
-  static _folderExists(folder, zip) {
-    const files = Object.values(zip.files).filter((file) => {
-      return file.dir && file.name.toLowerCase().includes(folder);
-    });
-
-    return files.length > 0;
-  }
-
-  static _getFiles(folder, zip) {
-    const files = Object.values(zip.files).filter((file) => {
-      return !file.dir && file.name.split('.').pop() === 'json' && file.name.includes(`${folder}/`);
-    });
-
-    return files;
-  }
-
   async _importCompendium(type, zip, adventure) {
     let totalCount = 0;
     let currentCount = 0;
     const typeName = type[0].toUpperCase() + type.slice(1);
-    const dataFiles = AdventureMunch._getFiles(type, zip);
+    const dataFiles = Helpers.getFiles(type, zip);
     logger.info(`Importing ${adventure.name} - ${typeName} (${dataFiles.length} items)`);
     totalCount = dataFiles.length;
 
@@ -515,28 +499,9 @@ export default class AdventureMunch extends FormApplication {
     }
   }
 
-  static getImportType(type) {
-    const typeName = type[0].toUpperCase() + type.slice(1);
-    let importType = typeName;
-
-    switch (type) {
-      case "journal":
-        importType = "JournalEntry";
-        break;
-      case "table":
-        importType = "RollTable";
-        break;
-      default:
-        importType = typeName;
-        break;
-    }
-
-    return importType;
-  }
-
   async _checkForDataUpdates(type, zip, adventure) {
-    const importType = AdventureMunch.getImportType(type);
-    const dataFiles = AdventureMunch._getFiles(type, zip);
+    const importType = Helpers.getImportType(type);
+    const dataFiles = Helpers.getFiles(type, zip);
 
     logger.info(`Checking ${adventure.name} - ${importType} (${dataFiles.length} for updates)`);
 
@@ -620,8 +585,8 @@ export default class AdventureMunch extends FormApplication {
 
     logger.info(`IDs to overwrite of type ${type}: ${JSON.stringify(overwriteIds)}`);
 
-    const importType = AdventureMunch.getImportType(type);
-    const dataFiles = AdventureMunch._getFiles(type, zip);
+    const importType = Helpers.getImportType(type);
+    const dataFiles = Helpers.getFiles(type, zip);
 
     logger.info(`Importing ${adventure.name} - ${importType} (${dataFiles.length} items)`);
 
