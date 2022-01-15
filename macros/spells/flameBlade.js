@@ -1,4 +1,4 @@
-//DAE Item Macro, no arguments passed
+//DAE Item Macro, pass spell level
 if (!game.modules.get("advanced-macros")?.active) ui.notifications.error("Please enable the Advanced Macros module")
 
 const lastArg = args[args.length-1]
