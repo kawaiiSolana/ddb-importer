@@ -4,7 +4,7 @@ export function generateLegendaryEffect(document) {
   let effect = baseItemEffect(document, document.name);
   effect.changes.push(
     {
-      key: "flags.midi-qol.optional.LegRes.save.all",
+      key: "flags.midi-qol.optional.LegRes.save.fail",
       mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
       value: "success",
       priority: "20",
@@ -18,7 +18,7 @@ export function generateLegendaryEffect(document) {
     {
       key: "flags.midi-qol.optional.LegRes.label",
       mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-      value: "Use Legendary Resistance to Succeed",
+      value: "Use Legendary Resistance to Succeed?",
       priority: "20",
     }
   );
