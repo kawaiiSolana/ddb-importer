@@ -17,7 +17,7 @@ export async function brandingSmiteEffect(document) {
       priority: "20",
     },
   );
-  setProperty(effect, "flags.dae.specialDuration", ["1Attack:rwak", "1Attack:mwak"]);
+  setProperty(effect, "flags.dae.specialDuration", ["1Hit:rwak", "1Hit:mwak"]);
 
   const itemMacroText = await loadMacroFile("spell", "brandingSmite.js");
   document.flags["itemacro"] = generateItemMacroFlag(document, itemMacroText);
