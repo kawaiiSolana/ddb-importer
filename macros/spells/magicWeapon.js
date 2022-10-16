@@ -11,7 +11,7 @@ function valueLimit(val, min, max) {
  * Select for weapon and apply bonus based on spell level
  */
 if (args[0] === "on") {
-  const weapons = targetActor.items.filter((i) => i.system.type === "weapon");
+  const weapons = targetActor.items.filter((i) => i.type === "weapon");
   let weapon_content = "";
 
   //Filter for weapons
