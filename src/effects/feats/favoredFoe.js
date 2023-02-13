@@ -4,12 +4,12 @@ import { loadMacroFile, generateItemMacroFlag } from "../macros.js";
 // this one is a bit different, the macro is triggered by midi-qol and applies effects to the actor
 // the Marked effect gets applied to the target
 export async function favoredFoeEffect(document) {
-  let effect = baseFeatEffect(document, "Marked");
+  let effect = baseFeatEffect(document, `Marked by ${document.name}`);
   effect.changes.push(
     {
       key: "flags.dae.onUpdateSource",
       mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-      value: "Favored Foe",
+      value: document.name,
       priority: 20,
     },
   );
@@ -17,22 +17,7 @@ export async function favoredFoeEffect(document) {
   effect.duration.seconds = 60;
   document.effects.push(effect);
 
-  // let concentrationEffect = baseFeatEffect(document, "Favored Foe - Concentration");
-  // concentrationEffect.changes.push(
-  //   {
-  //     key: "macro.itemMacro",
-  //     mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-  //     value: "",
-  //     priority: 20,
-  //   },
-  // );
-  // concentrationEffect.transfer = false;
-  // concentrationEffect.duration.seconds = 60;
-  // setProperty(concentrationEffect, "flags.dae.selfTarget", true);
-  // setProperty(concentrationEffect, "flags.dae.selfTargetAlways", true);
-  // document.effects.push(concentrationEffect);
-
-  let damageBonusEffect = baseFeatEffect(document, "Favored Foe");
+  let damageBonusEffect = baseFeatEffect(document, document.name);
   damageBonusEffect.changes.push({
     key: "flags.dnd5e.DamageBonusMacro",
     value: "ItemMacro",
