@@ -17,7 +17,6 @@ if (args[0].tag === "DamageBonus" && args[0].isCritical) {
         transfer: false,
         duration: {
           rounds: 1,
-          // turns: 1,
           startRound: game.combat ? game.combat.round : 0,
           startTime: game.time.worldTime,
         },
@@ -30,7 +29,7 @@ if (args[0].tag === "DamageBonus" && args[0].isCritical) {
           },
         ],
       };
-      setProperty(effect, "flags.dae.specialDuration", ["turnStartSource", "zeroHP"]);
+      setProperty(effect, "flags.dae.specialDuration", ["turnStartSource"]);
       await MidiQOL.socket().executeAsGM("createEffects", { actorUuid: hitTarget.actor.uuid, effects: [effect] });
     }
   }
