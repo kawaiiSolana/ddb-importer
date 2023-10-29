@@ -1,0 +1,138 @@
+{
+  "id": "ddb-importer",
+  "name": "ddb-importer",
+  "author": "MrPrimate",
+  "title": "DDB-Importer: A D&D Beyond Integrator (Automation Edition)",
+  "license": "MIT License",
+  "description": "Import your dndbeyond.com characters, spells, items, monsters, encounters, and adventures!",
+  "version": "VERSION",
+  "download": "https://github.com/mrprimate/ddb-importer/releases/download/VERSION/ddb-importer.zip",
+  "manifest": "https://github.com/mrprimate/ddb-importer/releases/download/latest/module-automation.json",
+  "readme": "https://github.com/MrPrimate/ddb-importer/blob/main/README.md",
+  "changelog": "https://github.com/MrPrimate/ddb-importer/blob/main/CHANGELOG.md",
+  "url": "https://github.com/mrprimate/ddb-importer",
+  "compatibility": {
+    "minimum": "11.313",
+    "verified": 11
+  },
+  "authors": [
+    {
+      "name": "MrPrimate",
+      "email": "jack@mrprimate.co.uk",
+      "url": "https://mrprimate.co.uk",
+      "patreon": "https://www.patreon.com/MrPrimate",
+      "discord": "https://discord.gg/WzPuRuDJVP"
+    }
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "system": ["dnd5e"],
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "verified": "2.3.1"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "dae",
+        "type": "module",
+        "reason": "Provides improvements to active effects"
+       },
+      {
+        "id": "dfreds-convenient-effects",
+        "type": "module",
+        "reason": "Adds some useful low touch effects and automated conditions"
+      },
+      {
+        "id": "midi-qol",
+        "type": "module",
+        "reason": "THE Automation powerhouse for automated effects"
+      },
+      {
+        "id": "times-up",
+        "type": "module",
+        "reason": "Ensure effects expire properly"
+      },
+      {
+        "id": "ActiveAuras",
+        "type": "module",
+        "reason": "Creates Aura effects for Paladins and AoE spells"
+      },
+      {
+        "id": "ATL",
+        "type": "module",
+        "reason": "Allows effects that adjust the token size/vision etc"
+      },
+      {
+        "id": "warpgate",
+        "type": "module",
+        "reason": "Library module that makes teleporting effects easier"
+      },
+      {
+        "id": "vision-5e",
+        "type": "module",
+        "reason": "Adds missing vision modes to 5e system"
+      }
+    ],
+    "recommends": [
+      {
+        "id": "items-with-spells-5e",
+        "type": "module",
+        "reason": "Provides ability to embed items with spells"
+      },
+      {
+        "id": "link-item-resource-5e",
+        "type": "module",
+        "reason": "Links items and resources up, so consumption of one reduces the other"
+      },
+      {
+        "id": "arbron-summoner",
+        "type": "module",
+        "reason": "Provides the ability to summon creatures with Summon spells"
+      },
+      {
+        "id": "autoanimations",
+        "type": "module",
+        "reason": "Automated Animations"
+      },
+      {
+        "id": "JB2A_DnD5e",
+        "type": "module",
+        "reason": "Animation asset pack, use this or the Patreon version. Patreon recommended."
+      },
+      {
+        "id": "chris-premades",
+        "type": "module",
+        "reason": "Amazing effects by Chris"
+      },
+      {
+        "id": "tokenmagic",
+        "type": "module",
+        "reason": "Provides some cool token effects"
+      }
+    ]
+  },
+  "scripts": [
+    "./vendor/jszip/jszip.min.js"
+  ],
+  "esmodules": ["dist/main.js"],
+  "styles": [
+    "./css/default.css",
+    "./css/import.css",
+    "./css/journal.css",
+    "./css/notifications.css",
+    "./css/adventure.css"
+  ],
+  "packs": [],
+  "socket": true
+}
