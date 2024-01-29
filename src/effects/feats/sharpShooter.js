@@ -1,9 +1,30 @@
-import { baseFeatEffect } from "../specialFeats.js";
+import { baseEffect } from "../effects.js";
 
 export function sharpShooterEffect(document) {
-  let effect = baseFeatEffect(document, `${document.name} - Range Adjustment`, { transfer: true });
+  let effect = baseEffect(document, document.name, { transfer: false });
 
   effect.changes.push(
+    {
+      key: "system.bonuses.rwak.attack",
+      value: "-5",
+      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      priority: 30,
+    },
+    {
+      key: "system.bonuses.rwak.damage",
+      value: "+10",
+      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      priority: 30,
+    },
+  );
+
+  setProperty(effect, "flags.dae.showIcon", true);
+
+  document.effects.push(effect);
+
+  let rageEffect = baseEffect(document, `${document.name} - Range Adjustment`, { transfer: true });
+
+  rageEffect.changes.push(
     // changes range
     {
       key: "flags.midi-qol.sharpShooter",
@@ -19,7 +40,7 @@ export function sharpShooterEffect(document) {
     },
   );
 
-  document.effects.push(effect);
+  document.effects.push(rageEffect);
   document.system.activation = {
     "type": "none",
     "cost": 1,
@@ -32,8 +53,8 @@ export function sharpShooterEffect(document) {
 
   const midiFlags = {
     "effectActivation": false,
-    "forceCEOff": false,
-    "forceCEOn": true,
+    // "forceCEOff": false,
+    // "forceCEOn": true,
     "removeAttackDamageButtons": "default",
   };
 
