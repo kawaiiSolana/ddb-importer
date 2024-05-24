@@ -1,3 +1,4 @@
+import { effectModules } from "../effects.js";
 import { baseFeatEffect } from "../specialFeats.js";
 
 export function bladesongEffect(document) {
@@ -12,18 +13,12 @@ export function bladesongEffect(document) {
   effect.changes.push(
     {
       key: "system.attributes.ac.bonus",
-      value: "+ max(@abilities.int.mod,1)",
+      value: "max(@abilities.int.mod,1)",
       mode: CONST.ACTIVE_EFFECT_MODES.ADD,
       priority: 20,
     },
     {
-      key: "flags.midi-qol.advantage.skill.acr",
-      value: "1",
-      mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-      priority: 20,
-    },
-    {
-      key: "flags.midi-qol.concentrationSaveBonus",
+      key: "system.attributes.concentration.bonuses.save",
       value: "max(@abilities.int.mod,1)",
       mode: CONST.ACTIVE_EFFECT_MODES.ADD,
       priority: 20,
@@ -31,7 +26,7 @@ export function bladesongEffect(document) {
     {
       key: "system.attributes.movement.walk",
       mode: CONST.ACTIVE_EFFECT_MODES.ADD,
-      value: "+ 10",
+      value: "10",
       priority: "20",
     },
   );
@@ -43,6 +38,16 @@ export function bladesongEffect(document) {
     startRound: null,
     startTurn: null,
   };
+
+  if (effectModules().midiQolInstalled) {
+    effect.changes.push({
+      key: "flags.midi-qol.advantage.skill.acr",
+      value: "1",
+      mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+      priority: 20,
+    });
+  }
+
   document.effects.push(effect);
   return document;
 }
