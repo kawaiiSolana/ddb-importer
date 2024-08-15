@@ -9,8 +9,9 @@
 // SummonActivity(…)
 // UtilityActivity(…)
 
-import DICTIONARY from "../../dictionary";
-import logger from "../../logger";
+import DICTIONARY from "../../dictionary.js";
+import logger from "../../logger.js";
+import DDBBaseFeature from "./DDBBaseFeature.js";
 
 
 // CONFIG.DND5E.activityTypes
@@ -31,7 +32,6 @@ export class DDBFeatureActivity {
     const rawStub = new this.activityType.documentClass({
       name: this.name,
       type: this.type,
-
     });
 
     this.data = rawStub.toObject();
@@ -55,18 +55,6 @@ export class DDBFeatureActivity {
 
   }
 
-  static _getParsedAction(description) {
-    // foundry doesn't support mythic actions pre 1.6
-    const actionAction = description.match(/(?:as|spend|use) (?:a|an|your) action/ig);
-    if (actionAction) return "action";
-    const bonusAction = description.match(/(?:as|use|spend) (?:a|an|your) bonus action/ig);
-    if (bonusAction) return "bonus";
-    const reAction = description.match(/(?:as|use|spend) (?:a|an|your) reaction/ig);
-    if (reAction) return "reaction";
-
-    return undefined;
-  }
-
   _generateParsedActivation() {
     const description = this.ddbDefinition.description && this.ddbDefinition.description !== ""
       ? this.ddbDefinition.description
@@ -77,10 +65,10 @@ export class DDBFeatureActivity {
     // console.warn(`Generating Parsed Activation for ${this.name}`, {description});
 
     if (!description) return;
-    const actionType = DDBFeatureActivity._getParsedAction(description);
+    const actionType = DDBBaseFeature.getParsedAction(description);
     if (!actionType) return;
     logger.debug(`Parsed manual activation type: ${actionType} for ${this.name}`);
-    this.data.system.activation = {
+    this.data.activation = {
       type: actionType,
       cost: 1,
       condition: "",
@@ -141,7 +129,7 @@ export class DDBFeatureActivity {
     // right now most of these target other creatures
 
     const kiPointRegex = /(?:spend|expend) (\d) ki point/;
-    const match = this.data.system.description.value.match(kiPointRegex);
+    const match = this.ddbFeature.data.system.description.value.match(kiPointRegex);
     if (match) {
       targets.push({
         type: "itemUses",
@@ -215,7 +203,7 @@ export class DDBFeatureActivity {
   }
 
   _generateTarget() {
-    const data = {
+    let data = {
       template: {
         count: "",
         contiguous: false,
@@ -235,7 +223,7 @@ export class DDBFeatureActivity {
     };
 
     if (this.ddbDefinition.range && this.ddbDefinition.range.aoeType && this.ddbDefinition.range.aoeSize) {
-      foundry.utils.mergeObject(data, {
+      data = foundry.utils.mergeObject(data, {
         template: {
           type: DICTIONARY.actions.aoeType.find((type) => type.id === this.ddbDefinition.range.aoeType)?.value ?? "",
           size: this.ddbDefinition.range.aoeSize,
@@ -257,7 +245,7 @@ export class DDBFeatureActivity {
 
     if (!damage) return undefined;
 
-    return {
+    this.data.damage = {
       includeBase,
       parts: [damage],
     };

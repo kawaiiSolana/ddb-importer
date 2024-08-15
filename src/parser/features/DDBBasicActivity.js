@@ -1,0 +1,380 @@
+
+// game.dnd5e.documents.activity
+// ActivityMixin(…)
+// AttackActivity(…)
+// DamageActivity(…)
+// EnchantActivity(…)
+// HealActivity(…)
+// SaveActivity(…)
+// SummonActivity(…)
+// UtilityActivity(…)
+
+import DICTIONARY from "../../dictionary.js";
+import utils from "../../lib/utils.js";
+import logger from "../../logger.js";
+import DDBBaseFeature from "./DDBBaseFeature.js";
+
+
+// CONFIG.DND5E.activityTypes
+
+export class DDBBasicActivity {
+
+  _init() {
+    logger.debug(`Generating DDBBasicActivity ${this.name}`);
+  }
+
+  _generateDataStub() {
+
+    const rawStub = new this.activityType.documentClass({
+      name: this.name,
+      type: this.type,
+    });
+
+    this.data = rawStub.toObject();
+  }
+
+
+  constructor({ type, name, foundryFeature, actor = null } = {}) {
+
+    this.type = type.toLowerCase();
+    this.activityType = CONFIG.DND5E.activityTypes[this.toLowerCase()];
+    if (!this.activityType) {
+      throw new Error(`Unknown Activity Type: ${this.type}, valid types are: ${Object.keys(CONFIG.DND5E.activityTypes)}`);
+    }
+    this.name = name;
+    this.foundryFeature = foundryFeature;
+    this.actor = actor;
+
+    this._init();
+    this._generateDataStub();
+
+  }
+
+  // note spells do not have activation
+  _generateActivation() {
+    const description = this.foundryFeature.system.description.value;
+
+    if (!description) return;
+    const actionType = DDBBaseFeature.getParsedAction(description);
+    if (!actionType) return;
+    logger.debug(`Parsed manual activation type: ${actionType} for ${this.name}`);
+    this.data.activation = {
+      type: actionType,
+      value: 1,
+      condition: "",
+    };
+  }
+
+  _generateConsumption() {
+    let targets = [];
+    let scaling = false;
+
+    // types:
+    // "attribute"
+    // "hitDice"
+    // "material"
+    // "itemUses"
+
+    if (this.actor) {
+      Object.keys(this.rawCharacter.system.resources).forEach((resource) => {
+        const detail = this.rawCharacter.system.resources[resource];
+        if (this.ddbDefinition.name === detail.label) {
+          targets.push({
+            type: "attribute",
+            target: `resources.${resource}.value`,
+            value: 1,
+            scaling: {
+              mode: "",
+              formula: "",
+            },
+          });
+        }
+      });
+    }
+
+    // Future check for hit dice expenditure?
+    // expend one of its Hit Point Dice,
+    // you can spend one Hit Die to heal yourself.
+    // right now most of these target other creatures
+
+    const kiPointRegex = /(?:spend|expend) (\d) ki point/;
+    const match = this.foundryFeature.system.description.value.match(kiPointRegex);
+    if (match) {
+      targets.push({
+        type: "itemUses",
+        target: "", // adjusted later
+        value: match[1],
+        scaling: {
+          mode: "",
+          formula: "",
+        },
+      });
+    } else if (this.ddbFeature.resourceCharges !== null) {
+      targets.push({
+        type: "itemUses",
+        target: "", // adjusted later
+        value: this._resourceCharges,
+        scaling: {
+          mode: "",
+          formula: "",
+        },
+      });
+    }
+
+    this.data.consumption = {
+      targets,
+      scaling: {
+        allowed: scaling,
+        max: "",
+      },
+    };
+
+  }
+
+  _generateDescription({ forceFull = false, extra = "" } = {}) {
+    this.data.description = this.ddbFeature.getFeature({ forceFull, extra });
+  }
+
+  _generateDuration() {
+    // TODO: improve duration parsing
+    this.data.duration = {
+      value: null,
+      units: "inst",
+      special: "",
+    };
+  }
+
+  _generateEffects() {
+    logger.debug(`Stubbed effect generation for ${this.name}`);
+    // Enchantments need effects here
+  }
+
+  _generateRange() {
+    this.data.range = {
+      value: null,
+      units: "ft",
+      special: "",
+    };
+  }
+
+  _generateTarget() {
+    let data = {
+      template: {
+        count: "",
+        contiguous: false,
+        type: "",
+        size: "",
+        width: "",
+        height: "",
+        units: "ft",
+      },
+      affects: {
+        count: "",
+        type: "",
+        choice: false,
+        special: "",
+      },
+      prompt: true,
+    };
+
+    if (this.ddbDefinition.range && this.ddbDefinition.range.aoeType && this.ddbDefinition.range.aoeSize) {
+      data = foundry.utils.mergeObject(data, {
+        template: {
+          type: DICTIONARY.actions.aoeType.find((type) => type.id === this.ddbDefinition.range.aoeType)?.value ?? "",
+          size: this.ddbDefinition.range.aoeSize,
+          width: "",
+        },
+      });
+    }
+
+    // TODO: improve target parsing
+    this.data.target = data;
+
+  }
+
+
+  _generateDamage(includeBase = false) {
+    this.data.damage = {
+      includeBase,
+      parts: [],
+    };
+
+    // damage: {
+    //   critical: {
+    //     allow: false,
+    //     bonus: source.system.critical?.damage
+    //   },
+    //   onSave: (source.type === "spell") && (source.system.level === 0) ? "none" : "half",
+    //   includeBase: true,
+    //   parts: damageParts.map(part => this.transformDamagePartData(source, part)) ?? []
+    // }
+  }
+
+  _generateSave() {
+    this.data.save = {
+      ability: Object.keys(CONFIG.DND5E.abilities)[0],
+      dc: {
+        calculation: "",
+        formula: "",
+      },
+    };
+  }
+
+
+  _generateAttack({ type = "melee", unarmed = false, spell = false } = {}) {
+    let classification = unarmed
+      ? "unarmed"
+      : spell
+        ? "spell"
+        : "weapon"; // unarmed, weapon, spell
+
+    const attack = {
+      ability: Object.keys(CONFIG.DND5E.abilities)[0],
+      bonus: "",
+      critical: {
+        threshold: undefined,
+      },
+      flat: false, // almost never false for PC features
+      type: {
+        value: type,
+        classification,
+      },
+    };
+
+    this.data.attack = attack;
+
+  }
+
+  build({
+    extraDescription = "",
+    forceFullDescription = false,
+    generateActivation = true,
+    generateAttack = false,
+    generateConsumption = true,
+    generateDamage = false,
+    generateDescription = false,
+    generateDuration = true,
+    generateEffects = true,
+    generateRange = true,
+    generateSave = false,
+    generateTarget = true,
+  } = {}) {
+
+    // override set to false on object if overriding
+
+    if (generateActivation) this._generateActivation();
+    if (generateAttack) this._generateAttack();
+    if (generateConsumption) this._generateConsumption();
+    if (generateDescription) this._generateDescription({ forceFull: forceFullDescription, extra: extraDescription });
+    if (generateDuration) this._generateDuration();
+    if (generateEffects) this._generateEffects();
+    if (generateRange) this._generateRange();
+    if (generateTarget) this._generateTarget();
+
+    if (generateSave) this._generateSave();
+    if (generateDamage) this._generateDamage();
+
+
+    // ATTACK has
+    // activation
+    // attack
+    // consumption
+    // damage
+    // description
+    // duration
+    // effects
+    // range
+    // target
+    // type
+    // uses
+
+    // DAMAGE
+    // activation
+    // consumption
+    // damage
+    // description
+    // duration
+    // effects
+    // range
+    // target
+    // type
+    // uses
+
+
+    // ENCHANT:
+    // DAMAGE + enchant
+
+    // HEAL
+    // activation
+    // consumption
+    // healing
+    // description
+    // duration
+    // effects
+    // range
+    // target
+    // type
+    // uses
+
+    // SAVE
+    // activation
+    // consumption
+    // damage
+    // description
+    // duration
+    // effects
+    // range
+    // save
+    // target
+    // type
+    // uses
+
+    // SUMMON
+    // activation
+    // bonuses
+    // consumption
+    // creatureSizes
+    // creatureTypes
+    // description
+    // duration
+    // match
+    // profles
+    // range
+    // summon
+    // target
+    // type
+    // uses
+
+    // UTILITY
+    // activation
+    // consumption
+    // description
+    // duration
+    // effects
+    // range
+    // roll - name, formula, prompt, visible
+    // target
+    // type
+    // uses
+
+
+  }
+
+  static createActivity({ document, type, name, actor } = {}, options = {}) {
+    const activity = new DDBBasicActivity({
+      name: name ?? document.name,
+      type,
+      foundryFeature: document,
+      actor,
+    });
+
+    activity.build(options);
+
+    const id = utils.namedIDStub(this.name, { prefix: "act" });
+    foundry.utils.setProperty(this.data, `system.activities.${id}`, activity);
+
+    return id;
+
+  }
+
+}
