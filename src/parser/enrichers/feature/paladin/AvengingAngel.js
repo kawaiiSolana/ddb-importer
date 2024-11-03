@@ -65,7 +65,6 @@ export default class AvengingAngel extends DDBEnricherMixin {
       clearAutoEffects: true,
       name: "Avenging Angel (Wings)",
       options: {
-        transfer: false,
         durationSeconds: 600,
       },
       data: {
