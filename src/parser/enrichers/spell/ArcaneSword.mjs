@@ -1,7 +1,7 @@
 /* eslint-disable class-methods-use-this */
 import DDBEnricherMixin from "../mixins/DDBEnricherMixin.mjs";
 
-export default class ArcaneEye extends DDBEnricherMixin {
+export default class ArcaneSword extends DDBEnricherMixin {
 
   get type() {
     return "summon";
