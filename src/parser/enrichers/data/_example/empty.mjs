@@ -7,4 +7,8 @@ export default class Empty extends DDBEnricherData {
     return null;
   }
 
+  get effects() {
+    return [];
+  }
+
 }
