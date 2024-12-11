@@ -5,16 +5,14 @@ export default class ArmsOfTheAstralSelfPhysicalAttack extends DDBEnricherData {
 
   get activity() {
     return {
+      noConsumeTargets: true,
+      noeffect: true,
       data: {
         "attack.ability": "",
-      },
-    };
-  }
-
-  get override() {
-    return {
-      data: {
-        name: "Arms of the Astral Self",
+        "damage.parts": [DDBEnricherData.basicDamagePart({
+          customFormula: "@scale.monk.martial-arts.die + @mod",
+          types: ["force"],
+        })],
       },
     };
   }
