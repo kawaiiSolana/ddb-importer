@@ -26,14 +26,41 @@ export default class RendMind extends DDBEnricherData {
   }
 
   get additionalActivities() {
-    return [];
-    //   return this.is2014
-    //     ? [
-
-    //     ]
-    //     : [
-    //       { action: { name: "Psychic Blades: Rend Mind", type: "class" } },
-    //     ];
+    return [
+      {
+        constructor: {
+          name: "Spend Psionic Energy Die to Restore Use",
+          type: "utility",
+        },
+        build: {
+          generateConsumption: true,
+          generateTarget: true,
+          generateActivation: true,
+          generateUtility: true,
+          activationOverride: {
+            type: "none",
+            value: null,
+            condition: "",
+          },
+          consumptionOverride: {
+            targets: [
+              {
+                type: "itemUses",
+                target: "",
+                value: -1,
+                scaling: { mode: "", formula: "" },
+              },
+              {
+                type: "itemUses",
+                value: "3",
+                target: "Psionic Power",
+                scaling: { allowed: false, max: "" },
+              },
+            ],
+          },
+        },
+      },
+    ];
   }
 
   get override() {
