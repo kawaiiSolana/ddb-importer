@@ -9,7 +9,7 @@ export default class ElementalFuryPrimalStrike extends DDBEnricherData {
   get activity() {
     return {
       targetType: "creature",
-      activationOverride: "special",
+      activationType: "special",
       data: {
         damage: {
           parts: [
