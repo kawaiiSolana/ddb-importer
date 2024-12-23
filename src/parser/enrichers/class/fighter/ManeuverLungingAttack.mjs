@@ -5,38 +5,26 @@ import Maneuver from "./Maneuver.mjs";
 export default class ManeuverLungingAttack extends Maneuver {
 
   get type() {
-    return DDBEnricherData.AutoEffects.effectModules().midiQolInstalled
-      ? "utility"
-      : "damage";
+    return "utility";
   }
 
-  get activity() {
-    return {
-      data: {
-        damage: {
-          onSave: "none",
-          parts: [
-            DDBEnricherData.basicDamagePart({
-              customFormula: this.diceString,
-              types: DDBEnricherData.allDamageTypes(),
-            }),
-          ],
-        },
-      },
-    };
+  get additionalActivities() {
+    return [
+      this.extraDamageActivity(),
+    ];
   }
 
   get effects() {
     return [
       {
-        midiOnly: true,
+        name: "Lunging Attack Bonus Damage",
         daeSpecialDurations: ["1Attack"],
         data: {
           duration: {
             turns: 1,
           },
         },
-        midiChanges: [
+        changes: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.bonuses.mwak.damage"),
         ],
       },
