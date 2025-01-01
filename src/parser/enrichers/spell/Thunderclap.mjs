@@ -19,4 +19,17 @@ export default class Thunderclap extends DDBEnricherData {
     };
   }
 
+  get override() {
+    return {
+      data: {
+        flags: {
+          "midi-qol": {
+            AoETargetType: "any",
+            AoETargetTypeIncludeSelf: false,
+          },
+        },
+      },
+    };
+  }
+
 }
