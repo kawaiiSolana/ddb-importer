@@ -21,31 +21,4 @@ export default class PearlOfPower extends DDBEnricherData {
       },
     };
   }
-
-  // get effects() {
-  //   return [
-  //     {
-  //       midiOnly: true,
-  //       options: {
-  //         transfer: false,
-  //       },
-  //       macroChanges: [
-  //         { macroValues: `"${this.data.name}"`, macroType: "item", macroName: "pearlOfPower.js" },
-  //       ],
-  //       data: {
-  //         "flags.dae": {
-  //           selfTarget: true,
-  //           selfTargetAlways: true,
-  //         },
-  //       },
-  //     },
-  //   ];
-  // }
-
-  // get itemMacro() {
-  //   return {
-  //     type: "item",
-  //     name: "pearlOfPower.js",
-  //   };
-  // }
 }
