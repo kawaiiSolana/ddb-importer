@@ -39,7 +39,7 @@ export default class IncendiaryCloud extends DDBEnricherData {
         data: {
           duration: {
             seconds: 60,
-            rounds: 100,
+            rounds: 10,
           },
           flags: {
             ActiveAuras: {
