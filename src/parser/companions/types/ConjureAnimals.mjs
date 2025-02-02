@@ -30,7 +30,6 @@ export async function getConjureAnimals({
         scaleY: 1,
       },
     },
-    "system.traits.size": "lg",
     system: {
       "traits.size": "lg",
       "details.type": {
