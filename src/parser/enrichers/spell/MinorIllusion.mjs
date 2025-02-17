@@ -11,8 +11,8 @@ export default class MinorIllusion extends DDBEnricherData {
     return {
       noTemplate: true,
       profileKeys: [
-        { count: 1, name: "MinorIllusionObject" },
-        { count: 1, name: "MinorIllusionSound" },
+        { count: 1, name: "IllusionObject" },
+        { count: 1, name: "IllusionSound" },
       ],
       data: {
         creatureSizes: ["sm", "med", "tiny"],
