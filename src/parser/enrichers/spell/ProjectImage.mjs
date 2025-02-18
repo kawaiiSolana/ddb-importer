@@ -15,7 +15,10 @@ export default class ProjectImage extends DDBEnricherData {
       ],
       data: {
         creatureSizes: [
+          "tiny",
+          "sm",
           "med",
+          "lg",
         ],
       },
     };
