@@ -22,7 +22,9 @@ import { ExternalAutomations } from "../effects/_module.mjs";
 import { createInfusedItems } from "../parser/character/infusions.js";
 import { DDBDataUtils } from "../parser/lib/_module.mjs";
 
-export default class DDBCharacterManager extends FormApplication {
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+
+export default class DDBCharacterManager extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(options, actor, ddbCharacter = null) {
     super(options);
     this.actor = game.actors.get(actor._id);
