@@ -11,8 +11,87 @@ import { SETTINGS } from "../config/_module.mjs";
 import DDBEncounters from "../parser/DDBEncounters.js";
 import DDBMonsterFactory from "../parser/DDBMonsterFactory.js";
 import DDBCharacterImporter from "../muncher/DDBCharacterImporter.mjs";
+import DDBAppV2 from "./DDBAppV2.js";
 
-export default class DDBEncounterMunch extends Application {
+export default class DDBEncounterMunch extends DDBAppV2 {
+
+  /** @inheritDoc */
+  static DEFAULT_OPTIONS = {
+    id: "ddb-encounter-muncher",
+    classes: ["sheet", "standard-form", "dnd5e2"],
+    actions: {
+      importEncounter: "TODO",
+    },
+    position: {
+      width: "800",
+      height: "auto",
+    },
+    window: {
+      icon: 'fab fa-d-and-d-beyond',
+      title: "Encounter Muncher",
+      resizable: true,
+      minimizable: true,
+      subtitle: "",
+    },
+  };
+
+  static PARTS = {
+    header: { template: "modules/ddb-importer/handlebars/encounters/header.hbs" },
+    tabs: { template: "templates/generic/tab-navigation.hbs" },
+    main: {
+      template: "modules/ddb-importer/handlebars/encounters/main.hbs",
+    },
+    details: { template: "modules/ddb-importer/handlebars/encounters/details.hbs" },
+    footer: { template: "modules/ddb-importer/handlebars/encounters/footer.hbs" },
+  };
+
+  /** @override */
+  tabGroups = {
+    sheet: "main",
+  };
+
+
+  /** @override */
+  _getTabs() {
+    const tabs = this._markTabs({
+      main: {
+        id: "main", group: "sheet", label: "Import", icon: "fas fa-info",
+      },
+    });
+    return tabs;
+  }
+
+  /** @inheritDoc */
+  _onRender(context, options) {
+    super._onRender(context, options);
+
+    // custom listeners
+
+
+    // watch the change of the muncher-policy-selector checkboxes
+    this.element.querySelectorAll("fieldset :is(dnd5e-checkbox)").forEach((checkbox) => {
+      checkbox.addEventListener('change', async (event) => {
+        await MuncherSettings.updateMuncherSettings(this.element, event);
+        await this.render();
+      });
+    });
+
+  }
+
+  async _prepareContext(options) {
+    let context = MuncherSettings.getMuncherSettings();
+    context = foundry.utils.mergeObject(await super._prepareContext(options), context, { inplace: false });
+    logger.debug("Encounters: _prepareContext", context);
+    return context;
+  }
+
+  /** @override */
+  // eslint-disable-next-line class-methods-use-this
+  async _preparePartContext(partId, context) {
+    context.tab = context.tabs[partId];
+    return context;
+  }
+
 
   constructor(options = {}) {
     super(options);
@@ -53,20 +132,6 @@ export default class DDBEncounterMunch extends Application {
       $("#munching-task-notes").text(note);
       $("#ddb-importer-monsters").css("height", "auto");
     }
-  }
-
-  static get defaultOptions() {
-    const options = super.defaultOptions;
-    options.baseApplication = "DDBEncounterMuncher";
-    options.id = "ddb-importer-encounters";
-    options.template = "modules/ddb-importer/handlebars/encounters.hbs";
-    options.resizable = false;
-    options.height = "auto";
-    options.width = 800;
-    options.title = "MrPrimate's DDB Encounter Muncher";
-    options.classes = ["ddb-muncher", "sheet"];
-    options.tabs = [{ navSelector: ".tabs", contentSelector: "div", initial: "settings" }];
-    return options;
   }
 
   async parseEncounter(id) {
@@ -788,40 +853,46 @@ export default class DDBEncounterMunch extends Application {
 
     const encounterConfig = [
       {
-        name: "missing-characters",
+        name: "encounter-import-policy-missing-characters",
         isChecked: game.settings.get(SETTINGS.MODULE_ID, "encounter-import-policy-missing-characters"),
         enabled: true,
-        description: "Import missing characters?",
+        hint: "",
+        label: "Import missing characters?",
       },
       {
-        name: "missing-monsters",
+        name: "encounter-import-policy-missing-monsters",
         isChecked: game.settings.get(SETTINGS.MODULE_ID, "encounter-import-policy-missing-monsters"),
         enabled: true,
-        description: "Import missing monsters?",
+        hint: "",
+        label: "Import missing monsters?",
       },
       {
-        name: "create-journal",
+        name: "encounter-import-policy-create-journal",
         isChecked: game.settings.get(SETTINGS.MODULE_ID, "encounter-import-policy-create-journal"),
         enabled: true,
-        description: "Create encounter journal entry?",
+        hint: "",
+        label: "Create encounter journal entry?",
       },
       {
-        name: "use-ddb-save",
+        name: "encounter-import-policy-use-ddb-save",
         isChecked: game.settings.get(SETTINGS.MODULE_ID, "encounter-import-policy-use-ddb-save"),
         enabled: false,
-        description: "Use save information from Encounter (HP for monsters and initiative for all)?",
+        hint: "HP for monsters and initiative for all",
+        label: "Use save information from Encounter?",
       },
       {
-        name: "create-scene",
+        name: "encounter-import-policy-create-scene",
         isChecked: game.settings.get(SETTINGS.MODULE_ID, "encounter-import-policy-create-scene"),
         enabled: true,
-        description: "Create/update a scene to use, and add available characters and NPC's?",
+        hint: "Also adds available characters and NPC's",
+        label: "Create/update a scene?",
       },
       {
-        name: "existing-scene",
+        name: "encounter-import-policy-existing-scene",
         isChecked: game.settings.get(SETTINGS.MODULE_ID, "encounter-import-policy-existing-scene"),
         enabled: true,
-        description: "Use an existing scene?",
+        hint: "",
+        label: "Use an existing scene?",
       },
     ];
 
