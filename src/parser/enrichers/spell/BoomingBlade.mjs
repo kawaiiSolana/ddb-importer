@@ -42,7 +42,7 @@ export default class BoomingBlade extends DDBEnricherData {
             scalingMode: "whole",
             scalingFormula: "1d8",
           })],
-          noeffect: true,
+          // noeffect: true,
           overrideRange: {
             value: "5",
             units: "ft",
@@ -61,6 +61,11 @@ export default class BoomingBlade extends DDBEnricherData {
               override: true,
               value: 5,
               units: "ft",
+            },
+            damage: {
+              critical: {
+                allow: true,
+              },
             },
           },
         },
